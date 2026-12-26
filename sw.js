@@ -1,5 +1,5 @@
 // Cambia VERSION cada vez que publiques cambios, para que los teléfonos descarguen la nueva versión.
-const VERSION = 'tarjetas-v1';
+const VERSION = 'tarjetas-v2';
 const FILES = [
   './',
   './index.html',

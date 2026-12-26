@@ -29,12 +29,15 @@
     <symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="m5.5 12.5 4 4 9-9"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></symbol>
   </defs>
 </svg>
 
 <header class="masthead">
   <h1 class="reveal-lines"><span class="mask"><span>Tarjetas</span></span> <span class="mask"><span>para imprimir</span></span></h1>
-  <p class="lede reveal-fade">Elige una foto, decide cuántas caben en la hoja y llévate un PDF listo para la impresora.</p>
+  <p class="lede reveal-fade">Elige una o varias fotos, decide cuántas caben en la hoja y llévate un PDF listo para la impresora.</p>
 </header>
 
 <noscript><p class="panel">Esta herramienta necesita JavaScript para procesar la foto en tu teléfono. Actívalo en el navegador y vuelve a cargar la página.</p></noscript>
@@ -42,25 +45,22 @@
 <main class="layout">
   <div class="col-controls">
     <section class="panel" id="s-photo" aria-labelledby="h-photo">
-      <h2 id="h-photo" class="reveal-head"><span class="mask"><span>Elige la foto</span></span></h2>
-      <label class="dropzone" id="dropzone">
-        <input type="file" id="file" accept="image/*" class="visually-hidden">
+      <h2 id="h-photo" class="reveal-head"><span class="mask"><span>Elige las fotos</span></span></h2>
+      <input type="file" id="file" accept="image/*" multiple class="visually-hidden" tabindex="-1" aria-hidden="true">
+      <button type="button" class="dropzone" id="dropzone">
         <svg class="ico ico-lg" aria-hidden="true"><use href="#i-photo"/></svg>
-        <span class="dz-title">Elegir foto</span>
-        <span class="dz-sub">De la galería o la cámara</span>
-      </label>
-      <div class="photo-row" id="photo-row" hidden>
-        <img id="thumb" alt="Foto elegida" width="64" height="64">
-        <div class="photo-meta">
-          <p id="photo-name" class="photo-name"></p>
-          <p id="photo-quality" class="muted"></p>
+        <span class="dz-title">Elegir fotos</span>
+        <span class="dz-sub">Una o varias, de la galería o la cámara</span>
+      </button>
+      <div id="photos-wrap" hidden>
+        <div class="bulk" id="bulk" hidden>
+          <span class="muted">Copias de todas las fotos</span>
+          <button type="button" class="chip" data-bulk="one">1 de cada una</button>
+          <button type="button" class="chip" data-bulk="sheet">1 hoja de cada una</button>
         </div>
-        <div class="photo-actions">
-          <button class="icon-btn" id="rot-l" type="button" aria-label="Girar a la izquierda"><svg class="ico" aria-hidden="true"><use href="#i-rot-l"/></svg></button>
-          <button class="icon-btn" id="rot-r" type="button" aria-label="Girar a la derecha"><svg class="ico" aria-hidden="true"><use href="#i-rot-r"/></svg></button>
-        </div>
+        <ul class="photo-list" id="photo-list"></ul>
+        <button type="button" class="secondary-btn add-btn" id="add"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>Agregar más fotos</button>
       </div>
-      <button class="link-btn" id="change" type="button" hidden>Cambiar foto</button>
       <p class="error" id="photo-error" role="alert" hidden></p>
     </section>
 
@@ -90,8 +90,26 @@
         <span class="box"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span>
         Marcas de corte en los bordes
       </label>
-      <div class="sheet-stage" aria-hidden="true"><div class="sheet" id="sheet"></div></div>
+      <div class="field" id="fit-field" hidden>
+        <span class="field-label">Fotos con otra forma</span>
+        <span class="muted small-hint">La forma de la tarjeta la da la primera foto. Las demás se recortan para llenarla o se muestran completas con borde blanco.</span>
+        <div class="seg" role="radiogroup" aria-label="Fotos con otra forma" id="fit">
+          <button type="button" role="radio" aria-checked="true" data-fit="cover">Recortar</button>
+          <button type="button" role="radio" aria-checked="false" data-fit="contain">Sin recortar</button>
+        </div>
+      </div>
+      <div class="sheet-stage" aria-hidden="true">
+        <div class="ghost g2"></div>
+        <div class="ghost g1"></div>
+        <div class="sheet" id="sheet"></div>
+      </div>
+      <div class="pager" id="pager" hidden>
+        <button type="button" class="icon-btn" id="prev" aria-label="Hoja anterior"><svg class="ico" aria-hidden="true"><use href="#i-left"/></svg></button>
+        <span id="pager-text"></span>
+        <button type="button" class="icon-btn" id="next" aria-label="Hoja siguiente"><svg class="ico" aria-hidden="true"><use href="#i-right"/></svg></button>
+      </div>
       <p class="layout-info" id="layout-info" aria-live="polite"><span class="mask"><span></span></span></p>
+      <p class="muted total-info" id="total-info"></p>
     </section>
   </div>
 
@@ -102,6 +120,7 @@
         <div class="field-label row-between"><label for="level">Intensidad de la mejora</label><output id="level-value" for="level">60</output></div>
         <input type="range" id="level" min="0" max="100" value="60" step="5">
       </div>
+      <div class="strip" id="strip" role="radiogroup" aria-label="Foto a comparar" hidden></div>
       <div class="viewer" id="viewer">
         <canvas id="cmp" role="img" aria-label="Comparación de la foto sin mejora y con mejora"></canvas>
         <span class="tag tag-l">Sin mejora</span>
