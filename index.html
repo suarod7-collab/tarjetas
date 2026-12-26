@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tarjetas para imprimir</title>
+<meta name="description" content="Convierte una foto en una hoja de tarjetas lista para imprimir en PDF. Todo se procesa en tu teléfono.">
+<meta name="theme-color" content="#F4EEE3">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tarjetas">
+<link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m4 17.5 4.6-4.6a1.5 1.5 0 0 1 2.1 0L14 16.2l1.6-1.6a1.5 1.5 0 0 1 2.1 0l2.8 2.8"/></symbol>
+    <symbol id="i-rot-l" viewBox="0 0 24 24"><path d="M4.5 9.5A8 8 0 1 1 4 14"/><path d="M4 4.5v5h5"/></symbol>
+    <symbol id="i-rot-r" viewBox="0 0 24 24"><path d="M19.5 9.5A8 8 0 1 0 20 14"/><path d="M20 4.5v5h-5"/></symbol>
+    <symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8M10.5 7.8v5.4M7.8 10.5h5.4"/></symbol>
+    <symbol id="i-unzoom" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8M7.8 10.5h5.4"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3.5v11M8 7.5l4-4 4 4"/><path d="M6.5 11H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-.5"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3.5v12M7.5 11l4.5 4.5 4.5-4.5M4.5 20h15"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5.5 12.5 4 4 9-9"/></symbol>
+  </defs>
+</svg>
+
+<header class="masthead">
+  <h1 class="reveal-lines"><span class="mask"><span>Tarjetas</span></span> <span class="mask"><span>para imprimir</span></span></h1>
+  <p class="lede reveal-fade">Elige una foto, decide cuántas caben en la hoja y llévate un PDF listo para la impresora.</p>
+</header>
+
+<noscript><p class="panel">Esta herramienta necesita JavaScript para procesar la foto en tu teléfono. Actívalo en el navegador y vuelve a cargar la página.</p></noscript>
+
+<main class="layout">
+  <div class="col-controls">
+    <section class="panel" id="s-photo" aria-labelledby="h-photo">
+      <h2 id="h-photo" class="reveal-head"><span class="mask"><span>Elige la foto</span></span></h2>
+      <label class="dropzone" id="dropzone">
+        <input type="file" id="file" accept="image/*" class="visually-hidden">
+        <svg class="ico ico-lg" aria-hidden="true"><use href="#i-photo"/></svg>
+        <span class="dz-title">Elegir foto</span>
+        <span class="dz-sub">De la galería o la cámara</span>
+      </label>
+      <div class="photo-row" id="photo-row" hidden>
+        <img id="thumb" alt="Foto elegida" width="64" height="64">
+        <div class="photo-meta">
+          <p id="photo-name" class="photo-name"></p>
+          <p id="photo-quality" class="muted"></p>
+        </div>
+        <div class="photo-actions">
+          <button class="icon-btn" id="rot-l" type="button" aria-label="Girar a la izquierda"><svg class="ico" aria-hidden="true"><use href="#i-rot-l"/></svg></button>
+          <button class="icon-btn" id="rot-r" type="button" aria-label="Girar a la derecha"><svg class="ico" aria-hidden="true"><use href="#i-rot-r"/></svg></button>
+        </div>
+      </div>
+      <button class="link-btn" id="change" type="button" hidden>Cambiar foto</button>
+      <p class="error" id="photo-error" role="alert" hidden></p>
+    </section>
+
+    <section class="panel step" id="s-sheet" aria-labelledby="h-sheet" inert>
+      <h2 id="h-sheet" class="reveal-head"><span class="mask"><span>Arma la hoja</span></span></h2>
+      <label class="field">
+        <span class="field-label">Tamaño de hoja</span>
+        <select id="paper">
+          <option value="carta">Carta · 21,6 × 27,9 cm</option>
+          <option value="oficio">Oficio · 21,6 × 33 cm</option>
+          <option value="a4">A4 · 21 × 29,7 cm</option>
+          <option value="media">Media carta · 14 × 21,6 cm</option>
+        </select>
+      </label>
+      <div class="seg" role="radiogroup" aria-label="Cómo definir las tarjetas" id="mode">
+        <button type="button" role="radio" aria-checked="true" data-mode="count">Por cantidad</button>
+        <button type="button" role="radio" aria-checked="false" data-mode="width">Por tamaño</button>
+      </div>
+      <div class="stepper" id="stepper">
+        <button type="button" class="icon-btn" id="dec" aria-label="Menos"><svg class="ico" aria-hidden="true"><use href="#i-minus"/></svg></button>
+        <output id="step-value" aria-live="polite">9</output>
+        <button type="button" class="icon-btn" id="inc" aria-label="Más"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></button>
+        <span id="step-unit" class="muted">tarjetas por hoja</span>
+      </div>
+      <label class="check">
+        <input type="checkbox" id="marks" checked>
+        <span class="box"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span>
+        Marcas de corte en los bordes
+      </label>
+      <div class="sheet-stage" aria-hidden="true"><div class="sheet" id="sheet"></div></div>
+      <p class="layout-info" id="layout-info" aria-live="polite"><span class="mask"><span></span></span></p>
+    </section>
+  </div>
+
+  <div class="col-preview">
+    <section class="panel step" id="s-compare" aria-labelledby="h-compare" inert>
+      <h2 id="h-compare" class="reveal-head"><span class="mask"><span>Compara la mejora</span></span></h2>
+      <div class="field">
+        <div class="field-label row-between"><label for="level">Intensidad de la mejora</label><output id="level-value" for="level">60</output></div>
+        <input type="range" id="level" min="0" max="100" value="60" step="5">
+      </div>
+      <div class="viewer" id="viewer">
+        <canvas id="cmp" role="img" aria-label="Comparación de la foto sin mejora y con mejora"></canvas>
+        <span class="tag tag-l">Sin mejora</span>
+        <span class="tag tag-r">Con mejora</span>
+        <button type="button" class="pill-btn viewer-zoom" id="zoom"><svg class="ico" aria-hidden="true"><use href="#i-zoom"/></svg><span>Ampliar</span></button>
+        <span class="viewer-busy" id="busy" hidden><span class="spinner"></span>Procesando</span>
+      </div>
+      <p class="muted hint" id="hint">Arrastra la línea para comparar. Con «Ampliar» ves el detalle y puedes moverte arrastrando.</p>
+      <p class="muted small">La mejora ajusta nitidez, contraste y color, y compensa para que la impresión no salga pálida. No inventa detalle en fotos muy pequeñas.</p>
+    </section>
+
+    <section class="panel step" id="s-pdf" aria-labelledby="h-pdf" inert>
+      <h2 id="h-pdf" class="reveal-head"><span class="mask"><span>Crea el PDF</span></span></h2>
+      <div class="seg" role="radiogroup" aria-label="Versión para el PDF" id="version">
+        <button type="button" role="radio" aria-checked="true" data-v="1">Con mejora</button>
+        <button type="button" role="radio" aria-checked="false" data-v="0">Sin mejora</button>
+      </div>
+      <button type="button" class="primary-btn" id="make" disabled><span class="btn-label">Crear PDF</span></button>
+      <div class="result" id="result" hidden>
+        <p class="result-file" id="result-file"></p>
+        <div class="result-actions">
+          <button type="button" class="primary-btn" id="share" hidden><svg class="ico" aria-hidden="true"><use href="#i-share"/></svg>Compartir o imprimir</button>
+          <a class="secondary-btn" id="download" href="#"><svg class="ico" aria-hidden="true"><use href="#i-down"/></svg>Descargar</a>
+        </div>
+        <ul class="tips" id="tips"></ul>
+      </div>
+      <p class="error" id="pdf-error" role="alert" hidden></p>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">Todo se procesa en tu teléfono. Las fotos no se suben a ningún lado.</footer>
+
+<div class="toast" id="update" role="status" hidden>
+  <span>Hay una versión nueva.</span>
+  <button type="button" class="link-btn" id="reload">Actualizar</button>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
